@@ -22,6 +22,7 @@ install_data(files(
     'enums.py',
     'env.py',
     'gresource.py',
+    'image_utils.py',
     'settings.py',
     'themes.py',
     'utils.py',

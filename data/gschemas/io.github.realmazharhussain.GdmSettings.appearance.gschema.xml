@@ -65,8 +65,148 @@
 	   </description>
 	   <choices>
 	     <choice value="zoom"/>
+	     <choice value="scaled"/>
+	     <choice value="stretched"/>
+	     <choice value="centered"/>
 	     <choice value="repeat"/>
 	   </choices>
+	 </key>
+
+	 <key name="bg-position" type="s">
+	   <default>"center"</default>
+	   <summary>Background Image Position</summary>
+	   <description>
+	     Alignment of the background image within the screen.
+	   </description>
+	   <choices>
+	     <choice value="center"/>
+	     <choice value="top"/>
+	     <choice value="bottom"/>
+	     <choice value="left"/>
+	     <choice value="right"/>
+	   </choices>
+	 </key>
+
+	 <key name="bg-scale" type="i">
+	   <default>100</default>
+	   <range min="50" max="200"/>
+	   <summary>Background Image Scale</summary>
+	   <description>
+	     Scale percentage applied to the background image.
+	   </description>
+	 </key>
+
+	 <key name="bg-fill-color" type="s">
+	   <default>"rgb(34,34,38)"</default>
+	   <summary>Background Fill Color</summary>
+	   <description>
+	     Fill color shown behind the background image when it does not cover the full screen.
+	   </description>
+	 </key>
+
+	 <key name="bg-blur" type="b">
+	   <default>false</default>
+	   <summary>Blur Background Wallpaper</summary>
+	   <description>
+	     Whether to apply a Gaussian blur to the background wallpaper image.
+	   </description>
+	 </key>
+
+	 <key name="bg-blur-level" type="i">
+	   <default>25</default>
+	   <range min="1" max="100"/>
+	   <summary>Background Blur Level</summary>
+	   <description>
+	     Intensity of the Gaussian blur applied to the background wallpaper image (1 to 100).
+	   </description>
+	 </key>
+
+	 <key name="bg-brightness" type="i">
+	   <default>100</default>
+	   <range min="30" max="100"/>
+	   <summary>Background Brightness</summary>
+	   <description>
+	     Brightness percentage applied to the background wallpaper image (30 to 100).
+	   </description>
+	 </key>
+
+	 <key name="bg-vignette" type="b">
+	   <default>false</default>
+	   <summary>Background Vignette</summary>
+	   <description>
+	     Whether to darken the edges of the background wallpaper image.
+	   </description>
+	 </key>
+
+	 <key name="bg-vignette-strength" type="i">
+	   <default>40</default>
+	   <range min="10" max="100"/>
+	   <summary>Background Vignette Strength</summary>
+	   <description>
+	     Strength of the edge vignette applied to the background wallpaper image (10 to 100).
+	   </description>
+	 </key>
+
+	 <key name="login-card-enabled" type="b">
+	   <default>false</default>
+	   <summary>Translucent Login Card</summary>
+	   <description>
+	     Whether to apply translucent glass styling to the login screen elements or panel.
+	   </description>
+	 </key>
+
+	 <key name="login-card-style" type="s">
+	   <default>"inner"</default>
+	   <choices>
+	     <choice value="inner"/>
+	     <choice value="outer"/>
+	     <choice value="both"/>
+	   </choices>
+	   <summary>Login Card Target Style</summary>
+	   <description>
+	     Whether glass styling applies to inner items/inputs, the outer panel, or both.
+	   </description>
+	 </key>
+
+	 <key name="login-card-color" type="s">
+	   <default>"rgba(255,255,255,0.08)"</default>
+	   <summary>Login Card Color</summary>
+	   <description>
+	     Background color (with alpha) of the translucent login card or inner boxes.
+	   </description>
+	 </key>
+
+	 <key name="login-card-border" type="b">
+	   <default>true</default>
+	   <summary>Login Card Border</summary>
+	   <description>
+	     Whether to draw a subtle border around the translucent login card.
+	   </description>
+	 </key>
+
+	 <key name="login-card-radius" type="i">
+	   <default>24</default>
+	   <range min="0" max="48"/>
+	   <summary>Login Card Corner Radius</summary>
+	   <description>
+	     Corner radius in pixels of the translucent login card.
+	   </description>
+	 </key>
+
+	 <key name="custom-css-enabled" type="b">
+	   <default>false</default>
+	   <summary>Enable Custom Shell CSS</summary>
+	   <description>
+	     Whether to append custom CSS to the GDM shell theme.
+	   </description>
+	 </key>
+
+	 <key name="custom-css" type="s">
+	   <default>""</default>
+	   <summary>Custom Shell CSS</summary>
+	   <description>
+	     Additional CSS appended at the end of the generated GDM shell stylesheet.
+	   </description>
 	 </key>
 
 	 <key name="background-color" type="s">

@@ -6,6 +6,25 @@ Box content_box {
   spacing: 25;
 
   Adw.PreferencesGroup {
+    title: _("Live Preview");
+
+    Adw.PreferencesRow {
+      activatable: false;
+      focusable: false;
+      child: Box {
+        halign: center;
+        valign: center;
+        margin-top: 10;
+        margin-bottom: 10;
+        margin-start: 10;
+        margin-end: 10;
+
+        $LockscreenPreview lockscreen_preview {}
+      };
+    }
+  }
+
+  Adw.PreferencesGroup {
     title: _("Accent Color");
     description: _("NOTE: This will only work on GNOME 47 (and above) with the 'Default' shell theme.");
 
@@ -41,6 +60,17 @@ Box content_box {
   Adw.PreferencesGroup {
     title: _("Background");
 
+    Adw.ActionRow match_desktop_row {
+      title: _("Match Desktop Wallpaper");
+      subtitle: _("Copy wallpaper, sizing mode, and fill color from your desktop");
+      activatable-widget: match_desktop_button;
+
+      Button match_desktop_button {
+        label: _("Sync");
+        valign: center;
+      }
+    }
+
     Adw.ComboRow background_type_comborow {
       title: _("Type");
       model: StringList { strings [_("Default"), _("Image"), _("Color")] };
@@ -53,8 +83,110 @@ Box content_box {
 
     Adw.ComboRow bg_img_adj_comborow {
       title: _("Image Adjustment");
-      model: StringList { strings [_("Fit To Screen"), _("Repeat")] };
+      model: StringList { strings [
+        _("Zoom (Fill)"),
+        _("Fit (Scaled)"),
+        _("Stretch"),
+        _("Center"),
+        _("Repeat (Tile)"),
+      ]};
       visible: bind background_image_actionrow.visible;
+    }
+
+    Adw.ComboRow bg_position_comborow {
+      title: _("Image Position");
+      model: StringList { strings [
+        _("Center"),
+        _("Top"),
+        _("Bottom"),
+        _("Left"),
+        _("Right"),
+      ]};
+    }
+
+    Adw.ActionRow bg_scale_row {
+      title: _("Image Scale (%)");
+      subtitle: _("Fine-tune wallpaper sizing to match your desktop");
+      visible: bind background_image_actionrow.visible;
+
+      Scale bg_scale {
+        orientation: horizontal;
+        hexpand: true;
+        valign: center;
+        width-request: 140;
+        draw-value: true;
+        digits: 0;
+      }
+    }
+
+    Adw.ActionRow bg_fill_color_row {
+      title: _("Fill Color");
+      subtitle: _("Color shown behind images that do not cover the full screen");
+      activatable-widget: bg_fill_color_button;
+
+      ColorDialogButton bg_fill_color_button {
+        valign: center;
+        dialog: ColorDialog {
+          with-alpha: false;
+        };
+      }
+    }
+
+    Adw.SwitchRow bg_blur_switch {
+      title: _("Blur Wallpaper");
+      subtitle: _("Apply a Gaussian blur to the background image");
+      visible: bind background_image_actionrow.visible;
+    }
+
+    Adw.ActionRow bg_blur_level_row {
+      title: _("Blur Level");
+      visible: bind background_image_actionrow.visible;
+      sensitive: bind bg_blur_switch.active;
+
+      Scale bg_blur_level_scale {
+        orientation: horizontal;
+        hexpand: true;
+        valign: center;
+        width-request: 140;
+        draw-value: true;
+        digits: 0;
+      }
+    }
+
+    Adw.ActionRow bg_brightness_row {
+      title: _("Brightness (%)");
+      subtitle: _("Dim bright wallpapers so white text remains legible");
+      visible: bind background_image_actionrow.visible;
+
+      Scale bg_brightness_scale {
+        orientation: horizontal;
+        hexpand: true;
+        valign: center;
+        width-request: 140;
+        draw-value: true;
+        digits: 0;
+      }
+    }
+
+    Adw.SwitchRow bg_vignette_switch {
+      title: _("Edge Vignette");
+      subtitle: _("Darken wallpaper corners subtly");
+      visible: bind background_image_actionrow.visible;
+    }
+
+    Adw.ActionRow bg_vignette_strength_row {
+      title: _("Vignette Strength");
+      visible: bind background_image_actionrow.visible;
+      sensitive: bind bg_vignette_switch.active;
+
+      Scale bg_vignette_strength_scale {
+        orientation: horizontal;
+        hexpand: true;
+        valign: center;
+        width-request: 140;
+        draw-value: true;
+        digits: 0;
+      }
     }
 
     Adw.ActionRow background_color_actionrow {
@@ -66,6 +198,95 @@ Box content_box {
         valign: center;
         dialog: ColorDialog {
           with-alpha: false;
+        };
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Login Card");
+
+    Adw.ExpanderRow login_card_expanderrow {
+      title: _("Translucent Glass Panel");
+      subtitle: _("Make the user list, inputs, or outer card translucent over your wallpaper");
+      expanded: bind login_card_switch.active bidirectional;
+
+      [action]
+      Switch login_card_switch {
+        valign: center;
+      }
+
+      Adw.ComboRow login_card_style_comborow {
+        title: _("Style");
+        model: StringList { strings [_("Inner Elements"), _("Outer Panel"), _("Both")] };
+      }
+
+      Adw.ActionRow {
+        title: _("Glass Tint Color");
+        activatable-widget: login_card_color_button;
+
+        ColorDialogButton login_card_color_button {
+          valign: center;
+          dialog: ColorDialog {
+            with-alpha: true;
+          };
+        }
+      }
+
+      Adw.SwitchRow login_card_border_row {
+        title: _("Subtle Border");
+      }
+
+      Adw.ActionRow {
+        title: _("Corner Radius (px)");
+
+        Scale login_card_radius_scale {
+          orientation: horizontal;
+          hexpand: true;
+          valign: center;
+          width-request: 140;
+          draw-value: true;
+          digits: 0;
+        }
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Advanced");
+
+    Adw.ExpanderRow custom_css_expanderrow {
+      title: _("Custom Shell CSS");
+      subtitle: _("Append custom GNOME Shell CSS overrides");
+      expanded: bind custom_css_switch.active bidirectional;
+
+      [action]
+      Switch custom_css_switch {
+        valign: center;
+      }
+
+      Adw.ActionRow {
+        title: _("Load from CSS File");
+        activatable-widget: load_custom_css_button;
+
+        Button load_custom_css_button {
+          label: _("Browse…");
+          valign: center;
+        }
+      }
+
+      Adw.PreferencesRow {
+        activatable: false;
+        child: ScrolledWindow {
+          min-content-height: 120;
+          margin-top: 8;
+          margin-bottom: 8;
+          margin-start: 12;
+          margin-end: 12;
+          child: TextView custom_css_textview {
+            monospace: true;
+            wrap-mode: word_char;
+          };
         };
       }
     }

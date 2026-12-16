@@ -5,6 +5,7 @@ import shutil
 import subprocess
 
 from gdms import env
+from gdms import image_utils
 from gdms import utils
 
 
@@ -92,7 +93,8 @@ def append_if_exists(path:str, contents:str):
     if os.path.isfile(path):
         append_to_file(path, contents)
 
-def compile(shellDir:str, additional_css:str, background_image:str=''):
+def compile(shellDir:str, additional_css:str, background_image:str='',
+            background_options:dict|None=None):
     """Compile a theme into a GResource file for its use as a GDM theme"""
 
     temp_gresource_file = os.path.join(env.TEMP_DIR, 'gnome-shell-theme.gresource')
@@ -159,7 +161,18 @@ def compile(shellDir:str, additional_css:str, background_image:str=''):
 
     if background_image:
         if os.path.isfile(background_image):
-            shutil.copy(background_image, os.path.join(temp_shell_dir, 'background'))
+            opts = background_options or {}
+            image_utils.prepare_background_image(
+                background_image,
+                os.path.join(temp_shell_dir, 'background'),
+                adjustment=opts.get('adjustment', 'zoom'),
+                blur_enabled=opts.get('blur_enabled', False),
+                blur_level=opts.get('blur_level', 25),
+                brightness_percent=opts.get('brightness_percent', 100),
+                vignette_enabled=opts.get('vignette_enabled', False),
+                vignette_strength=opts.get('vignette_strength', 40),
+                scale_percent=opts.get('scale_percent', 100),
+            )
         else:
             raise BackgroundImageNotFoundError(2, 'No such file', background_image)
 

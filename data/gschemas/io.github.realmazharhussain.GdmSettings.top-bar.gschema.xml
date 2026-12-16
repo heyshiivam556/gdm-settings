@@ -12,6 +12,16 @@
       <summary>Whether to disable top bar rounded corners</summary>
     </key>
 
+    <key name="transparent-on-lockscreen" type="b">
+      <default>false</default>
+      <summary>Transparent top bar on login and lock screen</summary>
+    </key>
+
+    <key name="hide-on-lockscreen" type="b">
+      <default>false</default>
+      <summary>Hide top bar on login and lock screen</summary>
+    </key>
+
     <key name="change-text-color" type="b">
       <default>false</default>
       <summary>Whether to change top bar text color</summary>

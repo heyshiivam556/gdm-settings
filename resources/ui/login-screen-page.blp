@@ -54,4 +54,317 @@ Box content_box {
       sensitive: bind welcome_message_row.active;
     }
   }
+
+  Adw.PreferencesGroup {
+    title: _("Profile Picture");
+
+    Adw.ExpanderRow custom_avatar_expanderrow {
+      title: _("Custom Size");
+      subtitle: _("Resize the profile picture on the password entry screen (64–240 px)");
+      expanded: bind custom_avatar_size_switch.active bidirectional;
+
+      [action]
+      Switch custom_avatar_size_switch {
+        valign: center;
+      }
+
+      Adw.ActionRow {
+        title: _("Size (px)");
+
+        Scale avatar_size_scale {
+          orientation: horizontal;
+          hexpand: true;
+          valign: center;
+          width-request: 140;
+          draw-value: true;
+          digits: 0;
+        }
+      }
+    }
+
+    Adw.ComboRow avatar_shape_comborow {
+      title: _("Shape");
+      model: StringList { strings [_("Circle"), _("Rounded Square"), _("Square")] };
+    }
+
+    Adw.ExpanderRow avatar_ring_expanderrow {
+      title: _("Ring Border");
+      subtitle: _("Draw an accent or custom colored ring around the profile picture");
+      expanded: bind avatar_ring_switch.active bidirectional;
+
+      [action]
+      Switch avatar_ring_switch {
+        valign: center;
+      }
+
+      Adw.SwitchRow avatar_ring_accent_row {
+        title: _("Use Accent Color");
+      }
+
+      Adw.ActionRow avatar_ring_color_row {
+        title: _("Ring Color");
+        activatable-widget: avatar_ring_color_button;
+
+        ColorDialogButton avatar_ring_color_button {
+          valign: center;
+          dialog: ColorDialog {
+            with-alpha: false;
+          };
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("Ring Width");
+
+        Box avatar_ring_width_box {
+          valign: center;
+          styles ["linked"]
+
+          ToggleButton avatar_ring_1px_btn {
+            label: _("1px");
+          }
+          ToggleButton avatar_ring_2px_btn {
+            label: _("2px");
+            group: avatar_ring_1px_btn;
+          }
+          ToggleButton avatar_ring_3px_btn {
+            label: _("3px");
+            group: avatar_ring_1px_btn;
+          }
+          ToggleButton avatar_ring_4px_btn {
+            label: _("4px");
+            group: avatar_ring_1px_btn;
+          }
+        }
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("User &amp; Prompt Styling");
+
+    Adw.ExpanderRow username_style_expanderrow {
+      title: _("Custom Username Style");
+      expanded: bind username_style_switch.active bidirectional;
+
+      [action]
+      Switch username_style_switch {
+        valign: center;
+      }
+
+      Adw.ActionRow {
+        title: _("Text Color");
+        activatable-widget: username_color_button;
+
+        ColorDialogButton username_color_button {
+          valign: center;
+          dialog: ColorDialog {
+            with-alpha: false;
+          };
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("System Font");
+        subtitle: _("Choose a font from your system");
+
+        Box {
+          spacing: 12;
+          valign: center;
+
+          FontDialogButton username_font_button {
+            valign: center;
+            level: face;
+            dialog: FontDialog {};
+          }
+
+          Switch username_custom_font_switch {
+            valign: center;
+          }
+        }
+      }
+
+      Adw.ComboRow username_font_weight_comborow {
+        title: _("Font Weight");
+        model: StringList { strings [_("From Font"), _("Light"), _("Normal"), _("Medium"), _("Bold"), _("Extra Bold")] };
+      }
+
+      Adw.ComboRow username_font_style_comborow {
+        title: _("Font Style");
+        model: StringList { strings [_("From Font"), _("Normal"), _("Italic"), _("Oblique")] };
+      }
+
+      Adw.ActionRow {
+        title: _("Font Scale");
+
+        Scale username_scale {
+          orientation: horizontal;
+          hexpand: true;
+          valign: center;
+          width-request: 140;
+          draw-value: true;
+          digits: 2;
+        }
+      }
+    }
+
+    Adw.ExpanderRow prompt_style_expanderrow {
+      title: _("Custom Password Box &amp; Buttons");
+      expanded: bind prompt_style_switch.active bidirectional;
+
+      [action]
+      Switch prompt_style_switch {
+        valign: center;
+      }
+
+      Adw.ActionRow {
+        title: _("Corner Radius (px)");
+
+        Scale prompt_radius_scale {
+          orientation: horizontal;
+          hexpand: true;
+          valign: center;
+          width-request: 140;
+          draw-value: true;
+          digits: 0;
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("Background Opacity (%)");
+
+        Scale prompt_opacity_scale {
+          orientation: horizontal;
+          hexpand: true;
+          valign: center;
+          width-request: 140;
+          draw-value: true;
+          digits: 0;
+        }
+      }
+    }
+
+    Adw.SwitchRow hide_caps_lock_row {
+      title: _("Hide Caps Lock Warning");
+    }
+
+    Adw.ExpanderRow caps_lock_color_expanderrow {
+      title: _("Caps Lock Warning Color");
+      expanded: bind caps_lock_color_switch.active bidirectional;
+
+      [action]
+      Switch caps_lock_color_switch {
+        valign: center;
+      }
+
+      Adw.ActionRow {
+        title: _("Warning Color");
+        activatable-widget: caps_lock_color_button;
+
+        ColorDialogButton caps_lock_color_button {
+          valign: center;
+          dialog: ColorDialog {
+            with-alpha: false;
+          };
+        }
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Lockscreen Clock");
+
+    Adw.ExpanderRow lock_clock_expanderrow {
+      title: _("Custom Clock Style");
+      expanded: bind lock_clock_switch.active bidirectional;
+
+      [action]
+      Switch lock_clock_switch {
+        valign: center;
+      }
+
+      Adw.ActionRow {
+        title: _("Size (%)");
+
+        Scale lock_clock_size_scale {
+          orientation: horizontal;
+          hexpand: true;
+          valign: center;
+          width-request: 140;
+          draw-value: true;
+          digits: 0;
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("System Font");
+        subtitle: _("Choose a font from your system");
+
+        Box {
+          spacing: 12;
+          valign: center;
+
+          FontDialogButton lock_clock_font_button {
+            valign: center;
+            level: face;
+            dialog: FontDialog {};
+          }
+
+          Switch lock_clock_custom_font_switch {
+            valign: center;
+          }
+        }
+      }
+
+      Adw.ComboRow lock_clock_weight_comborow {
+        title: _("Font Weight");
+        model: StringList { strings [_("Light"), _("Normal"), _("Bold"), _("Extra Bold")] };
+      }
+
+      Adw.ComboRow lock_clock_font_style_comborow {
+        title: _("Font Style");
+        model: StringList { strings [_("Normal"), _("Italic"), _("Oblique")] };
+      }
+
+      Adw.ActionRow {
+        title: _("Color");
+        activatable-widget: lock_clock_color_button;
+
+        ColorDialogButton lock_clock_color_button {
+          valign: center;
+          dialog: ColorDialog {
+            with-alpha: false;
+          };
+        }
+      }
+    }
+
+    Adw.SwitchRow hide_unlock_hint_row {
+      title: _("Hide Unlock Hint");
+      subtitle: _("Hide the 'Swipe or press a key to unlock' text on lockscreen");
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Privacy &amp; Security");
+
+    Adw.SwitchRow show_notifications_lockscreen_row {
+      title: _("Show Notifications on Lock Screen");
+    }
+
+    Adw.SwitchRow allow_user_switching_row {
+      title: _("Allow User Switching");
+    }
+
+    Adw.SpinRow allowed_failures_spinrow {
+      title: _("Allowed Password Failures");
+      subtitle: _("Failed attempts before resetting authentication");
+      adjustment: Adjustment {
+        lower: 1;
+        upper: 20;
+        step-increment: 1;
+        page-increment: 5;
+      };
+    }
+  }
 }
