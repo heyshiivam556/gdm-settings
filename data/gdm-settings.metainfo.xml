@@ -86,7 +86,7 @@
 
   <!-- Note: AppStream docs recommend keeping notes of old versions -->
   <releases>
-    <release version="5.1.0" type="stable" date="2026-12-17">
+    <release version="5.1.0" type="stable" date="2026-12-16">
       <url>https://github.com/heyshiivam556/gdm-settings/releases/tag/v5.1.0</url>
       <description translatable="no" translate="no">
         <p>First public release of GDM Settings Custom by Shivam Kumar (@heyshiivam556),

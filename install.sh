@@ -46,7 +46,7 @@ install_deps() {
     sudo apt-get update
     sudo apt-get install -y \
       meson ninja-build blueprint-compiler gettext \
-      python3-gi python3-gi-cairo python3-pil python3-dev \
+      python3-gi python3-gi-cairo python-gi-dev python3-pil python3-dev \
       libgtk-4-dev libadwaita-1-dev libgirepository1.0-dev \
       desktop-file-utils appstream
   elif command -v pacman >/dev/null 2>&1; then
