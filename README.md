@@ -77,29 +77,38 @@ It uses a distinct App ID (`io.github.heyshiivam556.GdmSettingsCustom`) and bina
 
 ---
 
-## Building & Running
+## Installation
 
-### Dependencies
-- Python 3 (`pygobject`, `pycairo`, optional `Pillow` for fast Gaussian blur)
-- GTK 4 (`>= 4.10`) & Libadwaita (`>= 1.4`)
-- `meson`, `blueprint-compiler`, `glib-compile-schemas`, `glib-compile-resources`, `gettext`, `pkexec`, and `gdm`
-
-On **Fedora**, install build dependencies with:
+### 1. Flatpak Bundle (Any Linux Distro — Recommended)
+Download `io.github.heyshiivam556.GdmSettingsCustom.flatpak` from the [Releases page](https://github.com/heyshiivam556/gdm-settings/releases) (automatically built on every release tag via GitHub Actions) and install it:
 ```bash
-sudo dnf install meson blueprint-compiler python3-gobject-devel gtk4-devel libadwaita-devel gettext
+flatpak install --user ./io.github.heyshiivam556.GdmSettingsCustom.flatpak
+flatpak run io.github.heyshiivam556.GdmSettingsCustom
 ```
 
-### Run Temporarily Without Installing
+### 2. One-Command Installer (Fedora, Ubuntu/Debian, Arch, openSUSE)
+```bash
+git clone https://github.com/heyshiivam556/gdm-settings.git
+cd gdm-settings
+./install.sh
+```
+This installs build/runtime dependencies, compiles and tests the project, and installs `gdm-settings-custom` into `/usr/local`. To remove it later:
+```bash
+./uninstall.sh
+```
+
+### 3. Arch Linux (`PKGBUILD` / AUR)
+```bash
+cd packaging/arch
+makepkg -si
+```
+
+### 4. Fedora RPM / COPR (`spec`)
+A ready-to-use RPM spec file is included at [packaging/fedora/gdm-settings-custom.spec](packaging/fedora/gdm-settings-custom.spec) for `rpmbuild` or publishing to Fedora COPR.
+
+### 5. Run Temporarily Without Installing
 ```bash
 ./enter_temp_install.sh -c gdm-settings-custom
-```
-
-### Build & Install System-Wide
-```bash
-meson setup build --prefix=/usr/local
-meson compile -C build
-sudo meson install -C build
-gdm-settings-custom
 ```
 
 ---

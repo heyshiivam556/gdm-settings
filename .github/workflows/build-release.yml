@@ -1,0 +1,74 @@
+name: Build & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  meson-test:
+    name: Build & Validate (Meson)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            meson ninja-build blueprint-compiler gettext \
+            python3-gi python3-gi-cairo python3-pil \
+            libgtk-4-dev libadwaita-1-dev libgirepository1.0-dev \
+            python3-dev desktop-file-utils appstream
+
+      - name: Configure, Build & Test
+        run: |
+          meson setup build --prefix=/usr/local
+          meson compile -C build
+          meson test -C build --print-errorlogs
+
+  flatpak-release:
+    name: Build Flatpak Bundle
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Flatpak & Export Single-File Bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: io.github.heyshiivam556.GdmSettingsCustom.flatpak
+          manifest-path: io.github.heyshiivam556.GdmSettingsCustom.yaml
+          cache-key: flatpak-builder-${{ hashFiles('io.github.heyshiivam556.GdmSettingsCustom.yaml') }}
+
+      - name: Upload Flatpak artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdm-settings-custom-flatpak
+          path: io.github.heyshiivam556.GdmSettingsCustom.flatpak
+
+      - name: Create Source Archive & Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          git archive --format=tar.gz --prefix="gdm-settings-custom-${TAG}/" -o "gdm-settings-custom-${TAG}.tar.gz" HEAD
+
+      - name: Publish Release Assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            io.github.heyshiivam556.GdmSettingsCustom.flatpak
+            gdm-settings-custom-*.tar.gz

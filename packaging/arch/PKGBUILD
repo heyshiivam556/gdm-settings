@@ -1,0 +1,45 @@
+# Maintainer: Shivam Kumar (@heyshiivam556)
+# Original Upstream Author: Mazhar Hussain <realmazharhussain@gmail.com>
+
+pkgname=gdm-settings-custom
+pkgver=5.1.0
+pkgrel=1
+pkgdesc="Extended lockscreen and login screen customization app for GNOME (fork of GDM Settings)"
+arch=('any')
+url="https://github.com/heyshiivam556/gdm-settings"
+license=('AGPL-3.0-or-later')
+depends=(
+  'python'
+  'python-gobject'
+  'python-cairo'
+  'gtk4'
+  'libadwaita'
+  'gdm'
+  'polkit'
+)
+optdepends=(
+  'python-pillow: fast Gaussian blur and image preprocessing'
+)
+makedepends=(
+  'meson'
+  'ninja'
+  'blueprint-compiler'
+  'gettext'
+  'desktop-file-utils'
+  'appstream'
+)
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/heyshiivam556/gdm-settings/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "gdm-settings-${pkgver}" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "${pkgdir}"
+}
