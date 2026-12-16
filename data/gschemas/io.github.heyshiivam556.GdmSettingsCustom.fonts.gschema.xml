@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.fonts"
-       path="/io/github/realmazharhussain/GdmSettings/fonts/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.fonts"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/fonts/">
 
     <key name="font" type="s">
       <default>"Sans 11"</default>

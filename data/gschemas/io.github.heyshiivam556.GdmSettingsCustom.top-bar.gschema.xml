@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.top-bar"
-       path="/io/github/realmazharhussain/GdmSettings/top-bar/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.top-bar"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/top-bar/">
 
     <key name="disable-arrows" type="b">
       <default>false</default>
@@ -10,6 +10,16 @@
     <key name="disable-rounded-corners" type="b">
       <default>false</default>
       <summary>Whether to disable top bar rounded corners</summary>
+    </key>
+
+    <key name="transparent-on-lockscreen" type="b">
+      <default>false</default>
+      <summary>Transparent top bar on login and lock screen</summary>
+    </key>
+
+    <key name="hide-on-lockscreen" type="b">
+      <default>false</default>
+      <summary>Hide top bar on login and lock screen</summary>
     </key>
 
     <key name="change-text-color" type="b">

@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copyright 2022-2023 Mazhar Hussain -->
+<!-- Copyright 2022-2023 Mazhar Hussain; Modified 2026 Shivam Kumar (@heyshiivam556) -->
 <component type="desktop-application">
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-or-later</project_license>
   <content_rating type="oars-1.1"/>
 
-  <id>io.github.realmazharhussain.GdmSettings</id>
-  <launchable type="desktop-id">io.github.realmazharhussain.GdmSettings.desktop</launchable>
-  <translation type="gettext">gdm-settings</translation>
+  <id>io.github.heyshiivam556.GdmSettingsCustom</id>
+  <launchable type="desktop-id">io.github.heyshiivam556.GdmSettingsCustom.desktop</launchable>
+  <translation type="gettext">gdm-settings-custom</translation>
 
-  <name>GDM Settings</name>
-  <summary>Customize your login screen</summary>
+  <name>GDM Settings Custom</name>
+  <summary>Extended lockscreen and login screen customization for GNOME</summary>
 
   <description>
-     <!-- Translators: GDM is an acronym for GNOME Display Manager (which is also GNOME's Login Manager). -->
+     <!-- Translators: GDM is an acronym for GNOME Display Manager (which is also GNOME's Login Manager). -->
      <p>
-        Change GDM Settings; Apply theme and background, change cursor theme, icon theme
-        and night light settings, among other things.
+        GDM Settings Custom is a modified fork of GDM Settings (originally created by Mazhar Hussain)
+        with extensive lockscreen and login screen customization by Shivam Kumar (@heyshiivam556).
+     </p>
+     <p>
+        Features include a display-ratio live lockscreen preview, desktop wallpaper sync and sizing adjustments,
+        wallpaper blur, dimming and vignette, translucent glass login cards and inner pills, profile picture
+        sizing, shapes and accent rings, custom system fonts and styles for username and lockscreen clock,
+        top bar lockscreen visibility controls, native lockscreen privacy/security options, and custom shell CSS.
      </p>
   </description>
 
@@ -46,40 +52,55 @@
   </recommends>
 
   <provides>
-    <binary>gdm-settings</binary>
+    <binary>gdm-settings-custom</binary>
   </provides>
 
   <!-- developer_name tag deprecated with Appstream 1.0 -->
-  <developer_name>Mazhar Hussain</developer_name>
-  <developer id="realmazharhussain.github.io">
-      <name>Mazhar Hussain</name>
+  <developer_name>Shivam Kumar (@heyshiivam556); Original author: Mazhar Hussain</developer_name>
+  <developer id="io.github.heyshiivam556">
+      <name>Shivam Kumar (@heyshiivam556)</name>
   </developer>
-  <update_contact>realmazharhussain_at_gmail.com</update_contact>
 
   <screenshots>
     <screenshot type="default">
-      <caption>Main Window (Desktop Mode)</caption>
-      <image>https://raw.githubusercontent.com/gdm-settings/screenshots/v5.0/light/default.png</image>
+      <caption>Appearance &amp; Live Lockscreen Preview</caption>
+      <image>https://raw.githubusercontent.com/heyshiivam556/gdm-settings/main/screenshots/appearance-preview.png</image>
     </screenshot>
     <screenshot>
-      <caption>Sidebar (Mobile Mode)</caption>
-      <image>https://raw.githubusercontent.com/gdm-settings/screenshots/v5.0/light/tall-sidebar.png</image>
+      <caption>Wallpaper Blur, Brightness, Vignette &amp; Desktop Sync</caption>
+      <image>https://raw.githubusercontent.com/heyshiivam556/gdm-settings/main/screenshots/appearance-background.png</image>
     </screenshot>
     <screenshot>
-      <caption>Appearance Settings (Mobile Mode)</caption>
-      <image>https://raw.githubusercontent.com/gdm-settings/screenshots/v5.0/light/tall-content.png</image>
+      <caption>Profile Picture Size, Shape &amp; Accent Ring</caption>
+      <image>https://raw.githubusercontent.com/heyshiivam556/gdm-settings/main/screenshots/login-profile-picture.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Lockscreen Clock &amp; Privacy Controls</caption>
+      <image>https://raw.githubusercontent.com/heyshiivam556/gdm-settings/main/screenshots/login-clock-privacy.png</image>
     </screenshot>
   </screenshots>
 
-  <url type="homepage">https://gdm-settings.github.io</url>
-  <url type="bugtracker">https://github.com/gdm-settings/gdm-settings/issues</url>
-  <url type="help">https://github.com/gdm-settings/gdm-settings/wiki</url>
-  <url type="translate">https://hosted.weblate.org/engage/gdm-settings</url>
-  <url type="donation">https://gdm-settings.github.io/donate</url>
-  <url type="vcs-browser">https://github.com/gdm-settings/gdm-settings</url>
+  <url type="homepage">https://github.com/heyshiivam556/gdm-settings</url>
+  <url type="bugtracker">https://github.com/heyshiivam556/gdm-settings/issues</url>
+  <url type="vcs-browser">https://github.com/heyshiivam556/gdm-settings</url>
 
   <!-- Note: AppStream docs recommend keeping notes of old versions -->
   <releases>
+    <release version="5.1.0" type="stable" date="2026-12-17">
+      <url>https://github.com/heyshiivam556/gdm-settings/releases/tag/v5.1.0</url>
+      <description translatable="no" translate="no">
+        <p>First public release of GDM Settings Custom by Shivam Kumar (@heyshiivam556),
+           forked from GDM Settings by Mazhar Hussain.</p>
+        <p>Added live display-ratio lockscreen preview, desktop wallpaper sync, 5 image adjustment
+           modes (Zoom, Fit/Scaled, Stretch, Center, Repeat), image position, scale (50–200%),
+           fill color, wallpaper blur, brightness/dimming, edge vignette, translucent glass panel
+           (inner, outer, or both), custom profile picture size (64–240 px), avatar shape &amp;
+           accent/colored ring (1–4 px), system font &amp; style controls for username and
+           lockscreen clock, lockscreen top bar transparency/hide toggles, native lockscreen
+           privacy/security controls, and custom shell CSS overrides.</p>
+      </description>
+    </release>
+
     <release version="5.0" type="stable" date="2024-11-27">
       <url>https://github.com/gdm-settings/gdm-settings/releases/tag/v5.0</url>
       <description translatable="no" translate="no">

@@ -2,8 +2,8 @@
 
 set -e
 
-export AppName='GDM Settings'
-export ApplicationId=io.github.realmazharhussain.GdmSettings
+export AppName='GDM Settings Custom'
+export ApplicationId=io.github.heyshiivam556.GdmSettingsCustom
 
 
 export ScriptDir=$(realpath "$0" | xargs dirname)
@@ -44,7 +44,7 @@ source "${ScriptDir}"/deps/Adw.sh
 source "${ScriptDir}"/deps/GIR.sh
 source "${ScriptDir}"/deps/Python.sh
 
-echo 'gdm-settings "$@"' >> "${AppRun}"
+echo 'gdm-settings-custom "$@"' >> "${AppRun}"
 chmod 755 "${AppRun}"
 
 echo

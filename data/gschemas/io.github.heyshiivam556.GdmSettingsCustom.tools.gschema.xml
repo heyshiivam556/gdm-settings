@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.tools"
-       path="/io/github/realmazharhussain/GdmSettings/tools/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.tools"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/tools/">
 
     <key name="top-bar-tweaks" type="b">
       <default>true</default>

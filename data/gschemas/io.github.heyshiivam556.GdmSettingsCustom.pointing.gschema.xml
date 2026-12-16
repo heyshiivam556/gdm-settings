@@ -1,0 +1,10 @@
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.pointing"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/pointing/">
+
+    <key name="cursor-size" type="i">
+      <default>24</default>
+    </key>
+
+  </schema>
+</schemalist>

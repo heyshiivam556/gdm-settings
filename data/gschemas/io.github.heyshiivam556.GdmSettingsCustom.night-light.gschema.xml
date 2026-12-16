@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.night-light"
-       path="/io/github/realmazharhussain/GdmSettings/night-light/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.night-light"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/night-light/">
 
     <key name="enabled" type="b">
       <default>false</default>

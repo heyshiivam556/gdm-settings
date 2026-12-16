@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.mouse"
-       path="/io/github/realmazharhussain/GdmSettings/mouse/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.mouse"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/mouse/">
 
     <key name="pointer-acceleration" type="s">
       <default>"default"</default>

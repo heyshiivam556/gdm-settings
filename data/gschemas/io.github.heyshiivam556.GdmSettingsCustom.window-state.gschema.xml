@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.window-state"
-       path="/io/github/realmazharhussain/GdmSettings/window-state/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.window-state"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/window-state/">
 
 	 <key name="width" type="u">
 	   <default>1080</default>

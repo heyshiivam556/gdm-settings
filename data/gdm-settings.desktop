@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=GDM Settings
-Comment=Customize your login screen
-Icon=io.github.realmazharhussain.GdmSettings
-Exec=gdm-settings
-TryExec=gdm-settings
+Name=GDM Settings Custom
+Comment=Customize your login and lock screen
+Icon=io.github.heyshiivam556.GdmSettingsCustom
+Exec=gdm-settings-custom
+TryExec=gdm-settings-custom
 Terminal=false
 StartupNotify=true
-StartupWMClass=io.github.realmazharhussain.GdmSettings
+StartupWMClass=io.github.heyshiivam556.GdmSettingsCustom
 X-SingleMainWindow=true
 DBusActivatable=true
 Categories=GNOME;GTK;System;Settings;DesktopSettings;

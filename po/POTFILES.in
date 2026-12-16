@@ -1,19 +1,19 @@
 # List of source files containing translatable strings.
 # Please keep this file sorted alphabetically.
-data/gschemas/io.github.realmazharhussain.GdmSettings.accessibility.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.appearance.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.fonts.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.misc.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.mouse.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.night-light.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.pointing.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.power.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.sound.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.touchpad.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.tools.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.top-bar.gschema.xml
-data/gschemas/io.github.realmazharhussain.GdmSettings.window-state.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.accessibility.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.appearance.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.fonts.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.misc.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.mouse.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.night-light.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.pointing.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.power.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.sound.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.touchpad.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.tools.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.top-bar.gschema.xml
+data/gschemas/io.github.heyshiivam556.GdmSettingsCustom.window-state.gschema.xml
 data/gdm-settings.metainfo.xml
 data/gdm-settings.desktop
 gdm-settings.py.in

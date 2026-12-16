@@ -1,3 +1,16 @@
+v5.1.0 (GDM Settings Custom - Shivam Kumar @heyshiivam556)
+========================================================
+* Rebrand standalone fork as GDM Settings Custom (io.github.heyshiivam556.GdmSettingsCustom / gdm-settings-custom)
+* Add display-ratio Live Lockscreen Preview in Appearance tab
+* Add Match Desktop Wallpaper sync, 5 image adjustment modes (Zoom, Fit/Scaled, Stretch, Center, Repeat), image position, scale (50-200%), and fill color
+* Add wallpaper Gaussian blur toggle & level slider, brightness/dimming slider, and edge vignette
+* Add Translucent Glass Panel (Inner Elements, Outer Panel, Both) with tint, border, and radius controls
+* Add Profile Picture custom size (64-240 px with outer box scaling), shape (Circle, Rounded Square, Square), and accent/custom ring border (1-4 px)
+* Add User & Prompt styling (system font picker, font weight, font style, color, scale, password box/button opacity & radius, caps lock warning)
+* Add Lockscreen Clock styling (size, system font picker, weight, style, color, hide unlock hint)
+* Add Top Bar transparent/hide toggles on login and lock screens
+* Add native dconf privacy & security controls (lockscreen notifications, user switching, allowed failures) and Custom Shell CSS editor
+
 v5.0
 ====
 * Fix: failed to extract shell theme

@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.sound"
-       path="/io/github/realmazharhussain/GdmSettings/sound/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.sound"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/sound/">
 
     <key name="theme" type="s">
       <default>"freedesktop"</default>

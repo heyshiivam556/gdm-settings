@@ -7,7 +7,9 @@ from math import trunc
 from configparser import ConfigParser, ParsingError
 from gettext import gettext as _, pgettext as C_
 
-from gi.repository import Gio
+import gi
+gi.require_version('Gdk', '4.0')
+from gi.repository import Gdk, Gio, Pango
 
 from gdms import APP_ID
 from gdms import env
@@ -201,6 +203,84 @@ def load_from_session():
         login_screen_settings['enable-fingerprint-authentication'] = (
             user_settings["enable-fingerprint-authentication"]
         )
+        login_screen_settings['allowed-failures'] = user_settings["allowed-failures"]
+
+    if user_settings := _GSettings("org.gnome.desktop.notifications"):
+        login_screen_settings['show-notifications-on-lockscreen'] = user_settings["show-in-lock-screen"]
+
+    if user_settings := _GSettings("org.gnome.desktop.screensaver"):
+        login_screen_settings['allow-user-switching'] = user_settings["user-switch-enabled"]
+
+
+_DESKTOP_PICTURE_OPTIONS_MAP = {
+    'zoom': 'zoom',
+    'scaled': 'scaled',
+    'stretched': 'stretched',
+    'centered': 'centered',
+    'wallpaper': 'repeat',
+    'spanned': 'zoom',
+}
+
+
+def _uri_to_local_path(uri: str) -> str:
+    if not uri:
+        return ''
+    if uri.startswith('file://'):
+        path = Gio.File.new_for_uri(uri).get_path() or ''
+    else:
+        path = uri
+
+    if path.lower().endswith('.xml') and os.path.isfile(path):
+        try:
+            import xml.etree.ElementTree as ET
+            tree = ET.parse(path)
+            for tag in ('./static/file', './/static/file', './/from', './/file'):
+                elem = tree.find(tag)
+                if elem is not None and elem.text and os.path.isfile(elem.text.strip()):
+                    return elem.text.strip()
+        except Exception:
+            logger.debug(f'Could not extract image path from XML wallpaper {path}', exc_info=True)
+        return ''
+
+    return path
+
+
+def load_desktop_background_settings() -> bool:
+    '''Sync background wallpaper, sizing mode, and fill color from the user desktop session.'''
+
+    bg_settings = _GSettings('org.gnome.desktop.background')
+    if not bg_settings:
+        return False
+
+    picture_options = bg_settings['picture-options']
+    primary_color = bg_settings['primary-color']
+
+    if primary_color:
+        appearance_settings['bg-fill-color'] = primary_color
+        appearance_settings['background-color'] = primary_color
+
+    if picture_options == 'none':
+        appearance_settings['background-type'] = 'color'
+        return True
+
+    prefer_dark = False
+    if iface_settings := _GSettings('org.gnome.desktop.interface'):
+        prefer_dark = iface_settings['color-scheme'] == 'prefer-dark'
+
+    uri = bg_settings['picture-uri-dark'] if prefer_dark else bg_settings['picture-uri']
+    if not uri:
+        uri = bg_settings['picture-uri'] or bg_settings['picture-uri-dark']
+
+    image_path = _uri_to_local_path(uri)
+    if not image_path or not os.path.isfile(image_path):
+        return False
+
+    appearance_settings['background-type'] = 'image'
+    appearance_settings['background-image'] = image_path
+    appearance_settings['bg-adjustment'] = _DESKTOP_PICTURE_OPTIONS_MAP.get(picture_options, 'zoom')
+    appearance_settings['bg-position'] = 'center'
+    appearance_settings['bg-scale'] = 100
+    return True
 
 
 def load_from_file(filename=None):
@@ -245,7 +325,7 @@ def save_to_file(filename=None):
         section_name = settings.props.schema_id
         config_parser[section_name] = {}
         for key in settings:
-            config_parser[section_name][key] = str(settings[key])
+            config_parser[section_name][key] = str(settings[key]).replace('\n', '\n\t')
 
     if filename:
         logger.info(_("Exporting to file '{filename}'").format(filename=filename))
@@ -272,26 +352,68 @@ def drop_unapplied_changes():
         settings.revert()
 
 
+def _rgba_with_alpha_boost(color_str: str, alpha_delta: float = 0.0) -> str:
+    rgba = Gdk.RGBA()
+    if rgba.parse(color_str):
+        r = round(rgba.red * 255)
+        g = round(rgba.green * 255)
+        b = round(rgba.blue * 255)
+        a = round(max(0.0, min(1.0, rgba.alpha + alpha_delta)), 3)
+        return f"rgba({r}, {g}, {b}, {a})"
+    return color_str
+
+
+def _parse_font_props(font_str: str) -> tuple[str | None, str, int]:
+    '''Extract (family, css_style, numeric_weight) from a Pango font string.'''
+    if not font_str:
+        return (None, 'normal', 400)
+    fd = Pango.FontDescription.from_string(font_str)
+    return (fd.get_family(), fd.get_style().value_nick, int(fd.get_weight()))
+
+
 def get_css() -> str:
     '''Get CSS for current settings (to append to theme's 'gnome-shell.css' resource)'''
 
-    css = "\n\n/* 'GDM Settings' App Provided CSS */\n"
+    css = "\n\n/* 'GDM Settings Custom' App Provided CSS */\n"
 
     ### Background ###
     background_type = BackgroundType[appearance_settings['background-type']]
     background_image = appearance_settings['background-image']
     adjustment_strat = appearance_settings['bg-adjustment']
+    bg_position = appearance_settings['bg-position']
+    bg_scale = appearance_settings['bg-scale']
+    bg_fill_color = appearance_settings['bg-fill-color']
     if background_type is BackgroundType.image and background_image:
         css += "\n"
         css += ".login-dialog { background: transparent; }\n"
         css += "#lockDialogGroup {\n"
         css += "  background-image: url('resource:///org/gnome/shell/theme/background');\n"
         if adjustment_strat == 'zoom':
+            if bg_scale < 100:
+                css += f"  background-color: {bg_fill_color};\n"
+            css += f"  background-position: {bg_position};\n"
+            css += "  background-size: cover;\n"
+            css += "  background-repeat: no-repeat;\n"
+        elif adjustment_strat == 'scaled':
+            css += f"  background-color: {bg_fill_color};\n"
+            css += f"  background-position: {bg_position};\n"
+            css += "  background-size: contain;\n"
+            css += "  background-repeat: no-repeat;\n"
+        elif adjustment_strat == 'stretched':
+            if bg_scale < 100:
+                css += f"  background-color: {bg_fill_color};\n"
             css += "  background-position: center;\n"
             css += "  background-size: cover;\n"
+            css += "  background-repeat: no-repeat;\n"
+        elif adjustment_strat == 'centered':
+            css += f"  background-color: {bg_fill_color};\n"
+            css += f"  background-position: {bg_position};\n"
+            css += "  background-size: auto;\n"
+            css += "  background-repeat: no-repeat;\n"
         else: # adjustment_strat == 'repeat':
+            css += f"  background-color: {bg_fill_color};\n"
             css += "  background-position: 0 0;\n"
-            css += "  background-size: contain;\n"
+            css += "  background-size: auto;\n"
             css += "  background-repeat: repeat;\n"
         css += "}\n"
     elif background_type is BackgroundType.color:
@@ -347,6 +469,134 @@ def get_css() -> str:
             css += f"  -panel-corner-background-color: {background_color};\n"
             css +=  "}\n"
 
+    if top_bar_settings['hide-on-lockscreen']:
+        css += "\n"
+        css += "#panel.login-screen,\n"
+        css += "#panel.unlock-screen {\n"
+        css += "  height: 0px;\n"
+        css += "  background-color: transparent;\n"
+        css += "  color: transparent;\n"
+        css += "  font-size: 0px;\n"
+        css += "}\n"
+        css += "#panel.login-screen .panel-button,\n"
+        css += "#panel.unlock-screen .panel-button {\n"
+        css += "  height: 0px;\n"
+        css += "  padding: 0px;\n"
+        css += "  border-width: 0px;\n"
+        css += "  color: transparent;\n"
+        css += "}\n"
+    elif top_bar_settings['transparent-on-lockscreen']:
+        css += "\n"
+        css += "#panel.login-screen,\n"
+        css += "#panel.unlock-screen {\n"
+        css += "  background-color: transparent;\n"
+        css += "  box-shadow: none;\n"
+        css += "}\n"
+
+    # Translucent Login Card / Inner Boxes
+    if appearance_settings['login-card-enabled']:
+        card_style = appearance_settings['login-card-style']
+        card_color = appearance_settings['login-card-color']
+        card_hover = _rgba_with_alpha_boost(card_color, 0.08)
+        card_active = _rgba_with_alpha_boost(card_color, 0.14)
+        card_radius = max(0, min(48, int(appearance_settings['login-card-radius'])))
+        card_border = '1px solid rgba(255, 255, 255, 0.18)' if appearance_settings['login-card-border'] else 'none'
+
+        if card_style in ('outer', 'both'):
+            avatar_extra = (
+                max(0, min(240, int(login_screen_settings['avatar-size'])) - 160)
+                if login_screen_settings['custom-avatar-size']
+                else 0
+            )
+            outer_padding = 24 + round(avatar_extra * 0.15)
+            outer_width_em = round(30.0 + avatar_extra * 0.08, 2)
+            outer_max_height = 550 + avatar_extra + 48
+            css += "\n"
+            css += ".login-dialog .login-dialog-prompt-layout,\n"
+            css += ".unlock-dialog .login-dialog-prompt-layout {\n"
+            css += f"  width: {outer_width_em}em;\n"
+            css += f"  max-height: {outer_max_height}px;\n"
+            css += "}\n"
+            css += ".login-dialog-prompt-layout,\n"
+            css += ".login-dialog-user-list-view {\n"
+            css += f"  background-color: {card_color};\n"
+            css += f"  border: {card_border};\n"
+            css += f"  border-radius: {card_radius}px;\n"
+            css += f"  padding: {outer_padding}px;\n"
+            css += "}\n"
+
+        if card_style in ('inner', 'both'):
+            inner_radius = min(card_radius, 24)
+            standalone_buttons = (
+                ".login-dialog .login-dialog-button.cancel-button",
+                ".unlock-dialog .login-dialog-button.cancel-button",
+                ".login-dialog .login-dialog-button.a11y-button",
+                ".unlock-dialog .login-dialog-button.a11y-button",
+                ".login-dialog .login-dialog-button.switch-user-button",
+                ".unlock-dialog .login-dialog-button.switch-user-button",
+                ".login-dialog .login-dialog-button.login-dialog-auth-menu-button",
+                ".unlock-dialog .login-dialog-button.login-dialog-auth-menu-button",
+                ".login-dialog .login-dialog-button.login-dialog-session-list-button",
+                ".unlock-dialog .login-dialog-button.login-dialog-session-list-button",
+            )
+            css += "\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,\n"
+            css += ".login-dialog-not-listed-button,\n"
+            css += ".login-dialog .login-dialog-prompt-entry,\n"
+            css += ".unlock-dialog .login-dialog-prompt-entry,\n"
+            css += ".login-dialog .login-button,\n"
+            css += ".unlock-dialog .login-button {\n"
+            css += f"  background-color: {card_color};\n"
+            css += f"  border: {card_border};\n"
+            css += f"  border-radius: {inner_radius}px;\n"
+            css += "}\n"
+            css += ",\n".join(standalone_buttons) + " {\n"
+            css += f"  background-color: {card_color};\n"
+            css += f"  border: {card_border};\n"
+            css += "  border-radius: 999px;\n"
+            css += "}\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected,\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus:hover,\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected:hover,\n"
+            css += ".login-dialog-not-listed-button:hover,\n"
+            css += ".login-dialog-not-listed-button:focus,\n"
+            css += ".login-dialog-not-listed-button:focus:hover,\n"
+            css += ".login-dialog .login-dialog-prompt-entry:hover,\n"
+            css += ".unlock-dialog .login-dialog-prompt-entry:hover,\n"
+            css += ".login-dialog .login-dialog-prompt-entry:focus,\n"
+            css += ".unlock-dialog .login-dialog-prompt-entry:focus,\n"
+            css += ".login-dialog .login-button:hover,\n"
+            css += ".unlock-dialog .login-button:hover,\n"
+            css += ".login-dialog .login-button:focus,\n"
+            css += ".unlock-dialog .login-button:focus,\n"
+            css += ",\n".join(f"{sel}:hover,\n{sel}:focus" for sel in standalone_buttons) + " {\n"
+            css += f"  background-color: {card_hover};\n"
+            css += "}\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active,\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active:hover,\n"
+            css += ".login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active:focus,\n"
+            css += ".login-dialog-not-listed-button:active,\n"
+            css += ".login-dialog .login-button:active,\n"
+            css += ".unlock-dialog .login-button:active,\n"
+            css += ",\n".join(f"{sel}:active" for sel in standalone_buttons) + " {\n"
+            css += f"  background-color: {card_active};\n"
+            css += "}\n"
+            css += ".login-dialog .login-dialog-button.next-button,\n"
+            css += ".unlock-dialog .login-dialog-button.next-button,\n"
+            css += ".login-dialog .login-dialog-button.next-button:hover,\n"
+            css += ".unlock-dialog .login-dialog-button.next-button:hover,\n"
+            css += ".login-dialog .login-dialog-button.next-button:focus,\n"
+            css += ".unlock-dialog .login-dialog-button.next-button:focus,\n"
+            css += ".login-dialog .login-dialog-button.next-button:active,\n"
+            css += ".unlock-dialog .login-dialog-button.next-button:active {\n"
+            css += "  background-color: transparent !important;\n"
+            css += "  border: none;\n"
+            css += "  box-shadow: none;\n"
+            css += "  padding: 0;\n"
+            css += "}\n"
+
     # Large Welcome Message
     if (login_screen_settings['enable-welcome-message']
     and login_screen_settings['enlarge-welcome-message']):
@@ -355,6 +605,175 @@ def get_css() -> str:
         css += "  font-size: 1.5em;\n"
         css += "  font-weight: bold;\n"
         css += "}\n"
+
+    # Profile Picture Size
+    if login_screen_settings['custom-avatar-size']:
+        avatar_size = max(64, min(240, int(login_screen_settings['avatar-size'])))
+        icon_padding = round(avatar_size * 30 / 160)
+        css += "\n"
+        css += ".login-dialog .user-widget.vertical .user-icon,\n"
+        css += ".unlock-dialog .user-widget.vertical .user-icon {\n"
+        css += f"  icon-size: {avatar_size}px;\n"
+        css += "}\n"
+        css += ".login-dialog .user-widget.vertical .user-icon StIcon,\n"
+        css += ".unlock-dialog .user-widget.vertical .user-icon StIcon {\n"
+        css += f"  padding: {icon_padding}px;\n"
+        css += "}\n"
+        if avatar_size > 160:
+            css += ".login-dialog .login-dialog-prompt-layout,\n"
+            css += ".unlock-dialog .login-dialog-prompt-layout {\n"
+            css += f"  max-height: {550 + (avatar_size - 160) + 48}px;\n"
+            css += "}\n"
+
+    # Profile Picture Shape
+    avatar_shape = login_screen_settings['avatar-shape']
+    if avatar_shape == 'squircle':
+        css += "\n"
+        css += ".login-dialog .user-widget .user-icon,\n"
+        css += ".unlock-dialog .user-widget .user-icon {\n"
+        css += "  border-radius: 24px;\n"
+        css += "}\n"
+        css += ".login-dialog-user-list-item .user-icon {\n"
+        css += "  border-radius: 14px;\n"
+        css += "}\n"
+    elif avatar_shape == 'square':
+        css += "\n"
+        css += ".user-icon {\n"
+        css += "  border-radius: 0px;\n"
+        css += "}\n"
+
+    # Profile Picture Ring / Border
+    if login_screen_settings['avatar-ring-enabled']:
+        ring_width = max(1, min(4, int(login_screen_settings['avatar-ring-width'])))
+        ring_color = (
+            '-st-accent-color'
+            if login_screen_settings['avatar-ring-use-accent']
+            else login_screen_settings['avatar-ring-color']
+        )
+        css += "\n"
+        css += ".login-dialog .user-widget .user-icon,\n"
+        css += ".unlock-dialog .user-widget .user-icon {\n"
+        css += f"  border: {ring_width}px solid {ring_color};\n"
+        css += "}\n"
+
+    # Username Styling
+    if login_screen_settings['username-custom-style']:
+        username_scale = max(0.8, min(2.0, float(login_screen_settings['username-scale'])))
+        username_color = login_screen_settings['username-color']
+        weight_map = {'light': 300, 'normal': 400, 'medium': 500, 'bold': 700, 'extrabold': 800}
+
+        extra_font_rules = ""
+        use_custom_font = login_screen_settings['username-custom-font']
+        fd_family, fd_style, fd_weight = (
+            _parse_font_props(login_screen_settings['username-font'])
+            if use_custom_font
+            else (None, 'normal', 400)
+        )
+        if use_custom_font and fd_family:
+            safe_family = fd_family.replace('"', '\\"')
+            extra_font_rules += f'  font-family: "{safe_family}";\n'
+
+        u_weight = login_screen_settings['username-font-weight']
+        if u_weight != 'auto':
+            extra_font_rules += f"  font-weight: {weight_map.get(u_weight, 700)};\n"
+        elif use_custom_font:
+            extra_font_rules += f"  font-weight: {fd_weight};\n"
+
+        u_style = login_screen_settings['username-font-style']
+        if u_style != 'auto':
+            extra_font_rules += f"  font-style: {u_style};\n"
+        elif use_custom_font:
+            extra_font_rules += f"  font-style: {fd_style};\n"
+
+        css += "\n"
+        css += ".login-dialog .user-widget.vertical .user-widget-label,\n"
+        css += ".unlock-dialog .user-widget.vertical .user-widget-label {\n"
+        css += f"  font-size: {round(1.818 * username_scale, 3)}em;\n"
+        css += f"  color: {username_color};\n"
+        css += extra_font_rules
+        css += "}\n"
+        css += ".login-dialog .user-widget.horizontal .user-widget-label,\n"
+        css += ".unlock-dialog .user-widget.horizontal .user-widget-label {\n"
+        css += f"  font-size: {round(1.364 * username_scale, 3)}em;\n"
+        css += f"  color: {username_color};\n"
+        css += extra_font_rules
+        css += "}\n"
+
+    # Password Entry & Buttons
+    if login_screen_settings['prompt-custom-style']:
+        prompt_radius = max(0, min(32, int(login_screen_settings['prompt-radius'])))
+        prompt_alpha = round(max(20, min(100, int(login_screen_settings['prompt-opacity']))) / 100.0, 2)
+        btn_alpha = round(prompt_alpha * 0.16, 2)
+        css += "\n"
+        css += ".login-dialog .login-dialog-prompt-entry,\n"
+        css += ".unlock-dialog .login-dialog-prompt-entry {\n"
+        css += f"  border-radius: {prompt_radius}px;\n"
+        css += f"  background-color: rgba(64, 64, 69, {prompt_alpha});\n"
+        css += "}\n"
+        css += ".login-dialog .login-button,\n"
+        css += ".unlock-dialog .login-button {\n"
+        css += f"  border-radius: {prompt_radius}px;\n"
+        css += f"  background-color: rgba(250, 250, 251, {btn_alpha});\n"
+        css += "}\n"
+
+    # Caps Lock Warning
+    if login_screen_settings['hide-caps-lock-warning']:
+        css += "\n"
+        css += ".caps-lock-warning-label {\n"
+        css += "  color: transparent;\n"
+        css += "  font-size: 0px;\n"
+        css += "  padding: 0px;\n"
+        css += "}\n"
+    elif login_screen_settings['caps-lock-custom-color']:
+        caps_color = login_screen_settings['caps-lock-color']
+        css += "\n"
+        css += ".caps-lock-warning-label {\n"
+        css += f"  color: {caps_color};\n"
+        css += "}\n"
+
+    # Lockscreen Clock Styling
+    if login_screen_settings['lock-clock-custom']:
+        clock_size = max(50, min(200, int(login_screen_settings['lock-clock-size'])))
+        weight_map = {'light': 300, 'normal': 400, 'bold': 700, 'extrabold': 800}
+        clock_weight = weight_map.get(login_screen_settings['lock-clock-weight'], 800)
+        clock_style = login_screen_settings['lock-clock-font-style']
+        clock_color = login_screen_settings['lock-clock-color']
+        clock_font_family = ""
+        if login_screen_settings['lock-clock-custom-font']:
+            c_family, _, _ = _parse_font_props(login_screen_settings['lock-clock-font'])
+            if c_family:
+                safe_c_family = c_family.replace('"', '\\"')
+                clock_font_family = f'  font-family: "{safe_c_family}";\n'
+        css += "\n"
+        css += ".unlock-dialog-clock {\n"
+        css += f"  color: {clock_color};\n"
+        css += clock_font_family
+        css += f"  font-style: {clock_style};\n"
+        css += "}\n"
+        css += ".unlock-dialog-clock .unlock-dialog-clock-time {\n"
+        css += f"  font-size: {round(6.546 * clock_size / 100.0, 3)}em;\n"
+        css += f"  font-weight: {clock_weight};\n"
+        css += "}\n"
+        css += ".unlock-dialog-clock .unlock-dialog-clock-date {\n"
+        css += f"  font-size: {round(1.818 * clock_size / 100.0, 3)}em;\n"
+        css += "}\n"
+
+    if login_screen_settings['hide-unlock-hint']:
+        css += "\n"
+        css += ".unlock-dialog-clock .unlock-dialog-clock-hint {\n"
+        css += "  height: 0px;\n"
+        css += "  width: 0px;\n"
+        css += "  margin: 0px;\n"
+        css += "  padding: 0px;\n"
+        css += "  font-size: 0px;\n"
+        css += "  color: transparent;\n"
+        css += "  background-color: transparent;\n"
+        css += "}\n"
+
+    # Custom Shell CSS Override
+    if appearance_settings['custom-css-enabled'] and appearance_settings['custom-css'].strip():
+        css += "\n/* Custom User CSS */\n"
+        css += appearance_settings['custom-css'].strip() + "\n"
 
     return css
 
@@ -397,12 +816,23 @@ def _gresource_apply():
 
     background_type = BackgroundType[appearance_settings['background-type']]
     background_image = None
+    background_options = None
     if background_type is BackgroundType.image:
         background_image = appearance_settings['background-image']
+        background_options = {
+            'adjustment': appearance_settings['bg-adjustment'],
+            'blur_enabled': appearance_settings['bg-blur'],
+            'blur_level': appearance_settings['bg-blur-level'],
+            'brightness_percent': appearance_settings['bg-brightness'],
+            'vignette_enabled': appearance_settings['bg-vignette'],
+            'vignette_strength': appearance_settings['bg-vignette-strength'],
+            'scale_percent': appearance_settings['bg-scale'],
+        }
 
     compiled_file = gresource.compile(shelldir,
           additional_css=get_css(),
-        background_image=background_image
+        background_image=background_image,
+      background_options=background_options,
     )
 
 
@@ -589,6 +1019,9 @@ def _dconf_apply():
         enable_fingerprint_authentication = (
             str(login_screen_settings['enable-fingerprint-authentication']).lower()
         )
+        allowed_failures = int(login_screen_settings['allowed-failures'])
+        show_notifications = str(login_screen_settings['show-notifications-on-lockscreen']).lower()
+        allow_user_switching = str(login_screen_settings['allow-user-switching']).lower()
 
         gdm_conf_contents +=  "#----- Login Screen ----\n"
         gdm_conf_contents +=  "[org/gnome/login-screen]\n"
@@ -601,6 +1034,17 @@ def _dconf_apply():
         gdm_conf_contents += (
             f"enable-fingerprint-authentication={enable_fingerprint_authentication}\n"
         )
+        gdm_conf_contents += f"allowed-failures={allowed_failures}\n"
+        gdm_conf_contents +=  "\n"
+        gdm_conf_contents +=  "#---- Notifications ----\n"
+        gdm_conf_contents +=  "[org/gnome/desktop/notifications]\n"
+        gdm_conf_contents +=  "#-----------------------\n"
+        gdm_conf_contents += f"show-in-lock-screen={show_notifications}\n"
+        gdm_conf_contents +=  "\n"
+        gdm_conf_contents +=  "#----- Screensaver -----\n"
+        gdm_conf_contents +=  "[org/gnome/desktop/screensaver]\n"
+        gdm_conf_contents +=  "#-----------------------\n"
+        gdm_conf_contents += f"user-switch-enabled={allow_user_switching}\n"
         
         temp_conf_file.write(gdm_conf_contents)
 
@@ -639,6 +1083,12 @@ def apply() -> bool:
             if (user_settings['name'] == ''
             and main_settings["never-applied"]):
                 user_settings['name'] = 'default-pure'
+
+        if user_settings := _GSettings('org.gnome.desktop.notifications'):
+            user_settings['show-in-lock-screen'] = login_screen_settings['show-notifications-on-lockscreen']
+
+        if user_settings := _GSettings('org.gnome.desktop.screensaver'):
+            user_settings['user-switch-enabled'] = login_screen_settings['allow-user-switching']
 
         main_settings["never-applied"] = False
 

@@ -1,0 +1,236 @@
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.misc"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/misc/">
+    
+    <key name="enable-welcome-message" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="welcome-message" type="s">
+      <default>"Welcome!"</default>
+    </key>
+
+    <key name="enlarge-welcome-message" type="b">
+      <default>true</default>
+    </key>
+
+    <key name="enable-logo" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="logo" type="s">
+      <default>""</default>
+    </key>
+
+    <key name="disable-restart-buttons" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="disable-user-list" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="enable-fingerprint-authentication" type="b">
+      <default>true</default>
+    </key>
+
+    <key name="custom-avatar-size" type="b">
+      <default>false</default>
+      <summary>Use Custom Profile Picture Size</summary>
+      <description>
+        Whether to override the theme's default profile picture size on the login and lock screens.
+      </description>
+    </key>
+
+    <key name="avatar-size" type="i">
+      <default>160</default>
+      <range min="64" max="240"/>
+      <summary>Profile Picture Size</summary>
+      <description>
+        Size in pixels of the user profile picture on the login and lock screens (64 to 240).
+      </description>
+    </key>
+
+    <key name="avatar-shape" type="s">
+      <default>"circle"</default>
+      <choices>
+        <choice value="circle"/>
+        <choice value="squircle"/>
+        <choice value="square"/>
+      </choices>
+      <summary>Profile Picture Shape</summary>
+    </key>
+
+    <key name="avatar-ring-enabled" type="b">
+      <default>false</default>
+      <summary>Profile Picture Ring</summary>
+    </key>
+
+    <key name="avatar-ring-width" type="i">
+      <default>2</default>
+      <range min="1" max="4"/>
+      <summary>Profile Picture Ring Width</summary>
+    </key>
+
+    <key name="avatar-ring-use-accent" type="b">
+      <default>true</default>
+      <summary>Use Accent Color for Profile Ring</summary>
+    </key>
+
+    <key name="avatar-ring-color" type="s">
+      <default>"rgb(255,255,255)"</default>
+      <summary>Profile Picture Ring Color</summary>
+    </key>
+
+    <key name="username-custom-style" type="b">
+      <default>false</default>
+      <summary>Custom Username Style</summary>
+    </key>
+
+    <key name="username-scale" type="d">
+      <default>1.0</default>
+      <range min="0.8" max="2.0"/>
+      <summary>Username Font Scale</summary>
+    </key>
+
+    <key name="username-color" type="s">
+      <default>"rgb(250,250,251)"</default>
+      <summary>Username Text Color</summary>
+    </key>
+
+    <key name="username-custom-font" type="b">
+      <default>false</default>
+      <summary>Use Custom Username Font</summary>
+    </key>
+
+    <key name="username-font" type="s">
+      <default>"Sans"</default>
+      <summary>Username Font</summary>
+    </key>
+
+    <key name="username-font-weight" type="s">
+      <default>"auto"</default>
+      <choices>
+        <choice value="auto"/>
+        <choice value="light"/>
+        <choice value="normal"/>
+        <choice value="medium"/>
+        <choice value="bold"/>
+        <choice value="extrabold"/>
+      </choices>
+      <summary>Username Font Weight</summary>
+    </key>
+
+    <key name="username-font-style" type="s">
+      <default>"auto"</default>
+      <choices>
+        <choice value="auto"/>
+        <choice value="normal"/>
+        <choice value="italic"/>
+        <choice value="oblique"/>
+      </choices>
+      <summary>Username Font Style</summary>
+    </key>
+
+    <key name="prompt-custom-style" type="b">
+      <default>false</default>
+      <summary>Custom Prompt Input &amp; Button Style</summary>
+    </key>
+
+    <key name="prompt-radius" type="i">
+      <default>8</default>
+      <range min="0" max="32"/>
+      <summary>Prompt Corner Radius</summary>
+    </key>
+
+    <key name="prompt-opacity" type="i">
+      <default>85</default>
+      <range min="20" max="100"/>
+      <summary>Prompt Background Opacity</summary>
+    </key>
+
+    <key name="caps-lock-custom-color" type="b">
+      <default>false</default>
+      <summary>Custom Caps Lock Warning Color</summary>
+    </key>
+
+    <key name="caps-lock-color" type="s">
+      <default>"rgb(205,147,9)"</default>
+      <summary>Caps Lock Warning Color</summary>
+    </key>
+
+    <key name="hide-caps-lock-warning" type="b">
+      <default>false</default>
+      <summary>Hide Caps Lock Warning</summary>
+    </key>
+
+    <key name="lock-clock-custom" type="b">
+      <default>false</default>
+      <summary>Customize Lockscreen Clock</summary>
+    </key>
+
+    <key name="lock-clock-size" type="i">
+      <default>100</default>
+      <range min="50" max="200"/>
+      <summary>Lockscreen Clock Size (%)</summary>
+    </key>
+
+    <key name="lock-clock-weight" type="s">
+      <default>"extrabold"</default>
+      <choices>
+        <choice value="light"/>
+        <choice value="normal"/>
+        <choice value="bold"/>
+        <choice value="extrabold"/>
+      </choices>
+      <summary>Lockscreen Clock Weight</summary>
+    </key>
+
+    <key name="lock-clock-color" type="s">
+      <default>"rgb(250,250,251)"</default>
+      <summary>Lockscreen Clock Color</summary>
+    </key>
+
+    <key name="lock-clock-custom-font" type="b">
+      <default>false</default>
+      <summary>Use Custom Lockscreen Clock Font</summary>
+    </key>
+
+    <key name="lock-clock-font" type="s">
+      <default>"Sans"</default>
+      <summary>Lockscreen Clock Font</summary>
+    </key>
+
+    <key name="lock-clock-font-style" type="s">
+      <default>"normal"</default>
+      <choices>
+        <choice value="normal"/>
+        <choice value="italic"/>
+        <choice value="oblique"/>
+      </choices>
+      <summary>Lockscreen Clock Font Style</summary>
+    </key>
+
+    <key name="hide-unlock-hint" type="b">
+      <default>false</default>
+      <summary>Hide Unlock Hint</summary>
+    </key>
+
+    <key name="show-notifications-on-lockscreen" type="b">
+      <default>true</default>
+      <summary>Show Notifications on Lock Screen</summary>
+    </key>
+
+    <key name="allow-user-switching" type="b">
+      <default>true</default>
+      <summary>Allow User Switching on Lock Screen</summary>
+    </key>
+
+    <key name="allowed-failures" type="i">
+      <default>3</default>
+      <range min="1" max="20"/>
+      <summary>Allowed Authentication Failures</summary>
+    </key>
+
+  </schema>
+</schemalist>

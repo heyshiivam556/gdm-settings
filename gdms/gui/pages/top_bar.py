@@ -23,6 +23,8 @@ class TopBarPageContent (PageContent):
         self.background_color_button = self.builder.get_object('background_color_button')
         self.disable_arrows_row = self.builder.get_object('disable_arrows_row')
         self.disable_rounded_corners_row = self.builder.get_object('disable_rounded_corners_row')
+        self.transparent_on_lockscreen_row = self.builder.get_object('transparent_on_lockscreen_row')
+        self.hide_on_lockscreen_row = self.builder.get_object('hide_on_lockscreen_row')
         self.accessibilty_menu_row = self.builder.get_object('accessibilty_menu_row')
         self.show_date_row = self.builder.get_object('show_date_row')
         self.show_weekday_row = self.builder.get_object('show_weekday_row')
@@ -30,11 +32,19 @@ class TopBarPageContent (PageContent):
         self.time_format_comborow = self.builder.get_object('time_format_comborow')
         self.show_battery_percentage_row = self.builder.get_object('show_battery_percentage_row')
 
+        self.hide_on_lockscreen_row.connect('notify::active', self._update_sensitivity)
+
         self.bind_to_gsettings()
+        self._update_sensitivity()
+
+    def _update_sensitivity (self, *args):
+        self.transparent_on_lockscreen_row.set_sensitive(not self.hide_on_lockscreen_row.get_active())
 
     def bind_to_gsettings (self):
         top_bar_settings.bind('disable-arrows', self.disable_arrows_row, 'active')
         top_bar_settings.bind('disable-rounded-corners', self.disable_rounded_corners_row, 'active')
+        top_bar_settings.bind('transparent-on-lockscreen', self.transparent_on_lockscreen_row, 'active')
+        top_bar_settings.bind('hide-on-lockscreen', self.hide_on_lockscreen_row, 'active')
         top_bar_settings.bind('change-text-color', self.text_color_switch, 'active')
         top_bar_settings.bind_to_colorbutton('text-color', self.text_color_button)
         top_bar_settings.bind('change-background-color', self.background_color_switch, 'active')

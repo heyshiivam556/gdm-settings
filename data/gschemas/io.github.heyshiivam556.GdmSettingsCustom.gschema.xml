@@ -1,0 +1,31 @@
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/">
+
+    <child name="window-state" schema="io.github.heyshiivam556.GdmSettingsCustom.window-state"/>
+
+    <child name="appearance" schema="io.github.heyshiivam556.GdmSettingsCustom.appearance"/>
+    <child name="fonts" schema="io.github.heyshiivam556.GdmSettingsCustom.fonts"/>
+    <child name="top-bar" schema="io.github.heyshiivam556.GdmSettingsCustom.top-bar"/>
+    <child name="sound" schema="io.github.heyshiivam556.GdmSettingsCustom.sound"/>
+    <child name="mouse" schema="io.github.heyshiivam556.GdmSettingsCustom.mouse"/>
+    <child name="touchpad" schema="io.github.heyshiivam556.GdmSettingsCustom.touchpad"/>
+    <child name="night-light" schema="io.github.heyshiivam556.GdmSettingsCustom.night-light"/>
+    <child name="misc" schema="io.github.heyshiivam556.GdmSettingsCustom.misc"/>
+    <child name="power" schema="io.github.heyshiivam556.GdmSettingsCustom.power"/>
+    <child name="tools" schema="io.github.heyshiivam556.GdmSettingsCustom.tools"/>
+
+    <key name="donation-dialog-shown" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="initial-warning" type="b">
+      <default>true</default>
+    </key>
+
+    <key name="never-applied" type="b">
+      <default>true</default>
+    </key>
+
+  </schema>
+</schemalist>

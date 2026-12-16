@@ -1,5 +1,5 @@
-project('gdm-settings',
-          version: '5.0+',
+project('gdm-settings-custom',
+          version: '5.1.0',
     meson_version: '>= 0.59',
   default_options: [
     'buildtype=release',
@@ -19,7 +19,7 @@ project('gdm-settings',
   ]
 )
 
-app_id = 'io.github.realmazharhussain.GdmSettings'
+app_id = 'io.github.heyshiivam556.GdmSettingsCustom'
 
 dependency('glib-2.0')
 dependency('pygobject-3.0')

@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.touchpad"
-       path="/io/github/realmazharhussain/GdmSettings/touchpad/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.touchpad"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/touchpad/">
 
     <key name="enable" type="b">
       <default>true</default>

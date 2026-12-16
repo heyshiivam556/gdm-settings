@@ -1,5 +1,5 @@
-app-id: io.github.realmazharhussain.GdmSettings
-command: gdm-settings
+app-id: io.github.heyshiivam556.GdmSettingsCustom
+command: gdm-settings-custom
 sdk: org.gnome.Sdk
 runtime: org.gnome.Platform
 runtime-version: "49"
@@ -26,7 +26,7 @@ cleanup:
   - '*.a'
 
 modules:
-  - name: gdm-settings
+  - name: gdm-settings-custom
     builddir: true
     buildsystem: meson
     run-tests: true

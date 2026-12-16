@@ -21,10 +21,10 @@ from . import config
 APP_DIR = os.path.realpath(__file__).split(config.prefix)[0]
 
 _localedir = APP_DIR + config.localedir
-locale.bindtextdomain('gdm-settings', _localedir)
-locale.textdomain('gdm-settings')
-gettext.bindtextdomain('gdm-settings', _localedir)
-gettext.textdomain('gdm-settings')
+locale.bindtextdomain('gdm-settings-custom', _localedir)
+locale.textdomain('gdm-settings-custom')
+gettext.bindtextdomain('gdm-settings-custom', _localedir)
+gettext.textdomain('gdm-settings-custom')
 
 # Prefer the data dir where the app is installed over other data dirs
 _data_dirs = os.environ.get('XDG_DATA_DIRS', '/usr/local/share:/usr/share').split(':')
@@ -33,9 +33,9 @@ if _app_data_dir in _data_dirs:
     _data_dirs.remove(_app_data_dir)
 os.environ['XDG_DATA_DIRS'] = ':'.join([_app_data_dir, *_data_dirs])
 
-APP_ID = 'io.github.realmazharhussain.GdmSettings'
-APP_NAME = _('GDM Settings')
-PROJECT_NAME = 'gdm-settings'
+APP_ID = 'io.github.heyshiivam556.GdmSettingsCustom'
+APP_NAME = _('GDM Settings Custom')
+PROJECT_NAME = 'gdm-settings-custom'
 
 VERSION = config.version
 DEBUG = config.debug

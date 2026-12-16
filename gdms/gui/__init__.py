@@ -389,7 +389,7 @@ class GdmSettingsApp(Adw.Application):
                               transient_for = self.window,
                              )
 
-        self._file_chooser.set_current_name('gdm-settings.ini')
+        self._file_chooser.set_current_name('gdm-settings-custom.ini')
         self._file_chooser.connect('response', on_file_chooser_response)
         self._file_chooser.show()
 

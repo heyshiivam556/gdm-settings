@@ -1,6 +1,6 @@
-<schemalist gettext-domain="gdm-settings">
-  <schema id="io.github.realmazharhussain.GdmSettings.power"
-       path="/io/github/realmazharhussain/GdmSettings/power/">
+<schemalist gettext-domain="gdm-settings-custom">
+  <schema id="io.github.heyshiivam556.GdmSettingsCustom.power"
+       path="/io/github/heyshiivam556/GdmSettingsCustom/power/">
 
     <key name="power-button-action" type="s">
       <default>'suspend'</default>
