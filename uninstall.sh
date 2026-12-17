@@ -42,10 +42,11 @@ sudo rm -f \
 
 sudo rm -rf "$PREFIX/share/$PROJECT"
 
-PY_SITELIB="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base": "'"$PREFIX"'", "platbase": "'"$PREFIX"'"}))')"
-if [[ -d "$PY_SITELIB/gdms" ]]; then
-  sudo rm -rf "$PY_SITELIB/gdms"
-fi
+for py_dir in $(python3 -c 'import sysconfig; p={"base": "'"$PREFIX"'", "platbase": "'"$PREFIX"'"}; print(sysconfig.get_path("purelib", vars=p)); print(sysconfig.get_path("platlib", vars=p))' | sort -u); do
+  if [[ -d "$py_dir/gdms" ]]; then
+    sudo rm -rf "$py_dir/gdms"
+  fi
+done
 
 if command -v glib-compile-schemas >/dev/null 2>&1 && [[ -d "$PREFIX/share/glib-2.0/schemas" ]]; then
   sudo glib-compile-schemas "$PREFIX/share/glib-2.0/schemas"
