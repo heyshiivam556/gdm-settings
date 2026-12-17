@@ -9,7 +9,7 @@ from gettext import gettext as _, pgettext as C_
 
 import gi
 gi.require_version('Gdk', '4.0')
-from gi.repository import Gdk, Gio, Pango
+from gi.repository import Gdk, Gio, GLib, Pango
 
 from gdms import APP_ID
 from gdms import env
@@ -222,6 +222,89 @@ _DESKTOP_PICTURE_OPTIONS_MAP = {
 }
 
 
+def _get_host_gsetting(schema_id: str, key: str):
+    '''Read a GSettings key from the host session (using flatpak-spawn inside Flatpak).'''
+    if env.PACKAGE_TYPE is not PackageType.Flatpak:
+        if user_settings := _GSettings(schema_id):
+            return user_settings[key]
+        return None
+
+    try:
+        proc = Command('gsettings', 'get', schema_id, key).run(capture_output=True, text=True)
+    except FileNotFoundError:
+        return None
+
+    if proc.returncode != 0:
+        return None
+
+    raw = proc.stdout.strip()
+    if not raw:
+        return None
+    try:
+        return GLib.Variant.parse(None, raw, None, None).unpack()
+    except Exception:
+        logger.debug(f'Failed to parse host gsetting {schema_id} {key}: {raw!r}', exc_info=True)
+        return None
+
+
+def _set_host_gsetting(schema_id: str, key: str, value) -> bool:
+    '''Write a GSettings key on the host session (using flatpak-spawn inside Flatpak).'''
+    if env.PACKAGE_TYPE is not PackageType.Flatpak:
+        if user_settings := _GSettings(schema_id):
+            user_settings[key] = value
+            return True
+        return False
+
+    if isinstance(value, bool):
+        serialized = 'true' if value else 'false'
+    elif isinstance(value, int):
+        serialized = str(value)
+    else:
+        serialized = GLib.Variant.new_string(str(value)).print_(False)
+
+    try:
+        proc = Command('gsettings', 'set', schema_id, key, serialized).run(capture_output=True, text=True)
+        return proc.returncode == 0
+    except FileNotFoundError:
+        return False
+
+
+def _read_host_text_file(path: str) -> str | None:
+    for candidate in (path, env.HOST_ROOT + path if env.HOST_ROOT and path.startswith('/') else ''):
+        if candidate and os.path.isfile(candidate):
+            with open(candidate, 'r', encoding='utf-8') as f:
+                return f.read()
+    if env.PACKAGE_TYPE is PackageType.Flatpak and path:
+        proc = Command('cat', path).run(capture_output=True)
+        if proc.success:
+            return proc.stdout.decode('utf-8', errors='replace')
+    return None
+
+
+def _resolve_wallpaper_for_sandbox(image_path: str) -> str:
+    if not image_path:
+        return ''
+    if os.path.isfile(image_path):
+        return image_path
+    if env.HOST_ROOT and image_path.startswith('/'):
+        host_path = env.HOST_ROOT + image_path
+        if os.path.isfile(host_path):
+            return host_path
+
+    if env.PACKAGE_TYPE is PackageType.Flatpak:
+        if Command('test', '-f', image_path).run().success:
+            proc = Command('cat', image_path).run(capture_output=True)
+            if proc.success and proc.stdout:
+                ext = os.path.splitext(image_path)[1] or '.img'
+                cache_dir = os.path.join(GLib.get_user_data_dir(), 'gdm-settings-custom')
+                os.makedirs(cache_dir, exist_ok=True)
+                local_copy = os.path.join(cache_dir, f'synced-wallpaper{ext}')
+                with open(local_copy, 'wb') as f:
+                    f.write(proc.stdout)
+                return local_copy
+    return ''
+
+
 def _uri_to_local_path(uri: str) -> str:
     if not uri:
         return ''
@@ -230,30 +313,33 @@ def _uri_to_local_path(uri: str) -> str:
     else:
         path = uri
 
-    if path.lower().endswith('.xml') and os.path.isfile(path):
-        try:
-            import xml.etree.ElementTree as ET
-            tree = ET.parse(path)
-            for tag in ('./static/file', './/static/file', './/from', './/file'):
-                elem = tree.find(tag)
-                if elem is not None and elem.text and os.path.isfile(elem.text.strip()):
-                    return elem.text.strip()
-        except Exception:
-            logger.debug(f'Could not extract image path from XML wallpaper {path}', exc_info=True)
+    if path.lower().endswith('.xml'):
+        xml_text = _read_host_text_file(path)
+        if xml_text:
+            try:
+                import xml.etree.ElementTree as ET
+                root = ET.fromstring(xml_text)
+                for tag in ('./static/file', './/static/file', './/from', './/file'):
+                    elem = root.find(tag)
+                    if elem is not None and elem.text:
+                        resolved = _resolve_wallpaper_for_sandbox(elem.text.strip())
+                        if resolved:
+                            return resolved
+            except Exception:
+                logger.debug(f'Could not extract image path from XML wallpaper {path}', exc_info=True)
         return ''
 
-    return path
+    return _resolve_wallpaper_for_sandbox(path)
 
 
 def load_desktop_background_settings() -> bool:
     '''Sync background wallpaper, sizing mode, and fill color from the user desktop session.'''
 
-    bg_settings = _GSettings('org.gnome.desktop.background')
-    if not bg_settings:
+    picture_options = _get_host_gsetting('org.gnome.desktop.background', 'picture-options')
+    if picture_options is None:
         return False
 
-    picture_options = bg_settings['picture-options']
-    primary_color = bg_settings['primary-color']
+    primary_color = _get_host_gsetting('org.gnome.desktop.background', 'primary-color')
 
     if primary_color:
         appearance_settings['bg-fill-color'] = primary_color
@@ -263,13 +349,12 @@ def load_desktop_background_settings() -> bool:
         appearance_settings['background-type'] = 'color'
         return True
 
-    prefer_dark = False
-    if iface_settings := _GSettings('org.gnome.desktop.interface'):
-        prefer_dark = iface_settings['color-scheme'] == 'prefer-dark'
+    color_scheme = _get_host_gsetting('org.gnome.desktop.interface', 'color-scheme')
+    prefer_dark = color_scheme == 'prefer-dark'
 
-    uri = bg_settings['picture-uri-dark'] if prefer_dark else bg_settings['picture-uri']
-    if not uri:
-        uri = bg_settings['picture-uri'] or bg_settings['picture-uri-dark']
+    uri_dark = _get_host_gsetting('org.gnome.desktop.background', 'picture-uri-dark') or ''
+    uri_light = _get_host_gsetting('org.gnome.desktop.background', 'picture-uri') or ''
+    uri = (uri_dark if prefer_dark else uri_light) or uri_light or uri_dark
 
     image_path = _uri_to_local_path(uri)
     if not image_path or not os.path.isfile(image_path):
@@ -1084,11 +1169,16 @@ def apply() -> bool:
             and main_settings["never-applied"]):
                 user_settings['name'] = 'default-pure'
 
-        if user_settings := _GSettings('org.gnome.desktop.notifications'):
-            user_settings['show-in-lock-screen'] = login_screen_settings['show-notifications-on-lockscreen']
-
-        if user_settings := _GSettings('org.gnome.desktop.screensaver'):
-            user_settings['user-switch-enabled'] = login_screen_settings['allow-user-switching']
+        _set_host_gsetting(
+            'org.gnome.desktop.notifications',
+            'show-in-lock-screen',
+            login_screen_settings['show-notifications-on-lockscreen'],
+        )
+        _set_host_gsetting(
+            'org.gnome.desktop.screensaver',
+            'user-switch-enabled',
+            login_screen_settings['allow-user-switching'],
+        )
 
         main_settings["never-applied"] = False
 

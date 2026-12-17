@@ -40,7 +40,7 @@ install_deps() {
     sudo dnf install -y \
       meson ninja-build blueprint-compiler gettext \
       python3-gobject python3-gobject-devel python3-cairo python3-pillow \
-      gtk4-devel libadwaita-devel desktop-file-utils libappstream-glib
+      gtk4-devel libadwaita-devel desktop-file-utils appstream
   elif command -v apt-get >/dev/null 2>&1; then
     echo "Installing dependencies via apt..."
     sudo apt-get update
